@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>FakeSteel.exe</title>
+    <link rel="icon" href="data:," />
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <span class="mark">F<span>S</span></span>
+        <div>
+          FAKESTEEL<span class="exe">.exe</span
+          ><small>AUTONOMOUS COMBAT LAB</small>
+        </div>
+      </div>
+      <nav>
+        <button id="arenaTab" class="active">01 <span>Arena</span></button
+        ><button id="workshopTab">02 <span>Workshop</span></button
+        ><button id="preferencesOpen">Preferences</button>
+      </nav>
+      <span class="engine"
+        ><i></i> PHYSICS ONLINE <span id="saveState">LOCAL SAVE</span></span
+      >
+    </header>
+    <dialog id="preferencesDialog" aria-labelledby="preferencesTitle">
+      <form id="preferencesForm">
+        <h2 id="preferencesTitle">Preferences</h2>
+        <label class="preference-check"
+          ><input id="prefShadows" type="checkbox" /> Shadows</label
+        >
+        <label
+          >Graphics quality<select id="prefQuality">
+            <option value="low">Low</option>
+            <option value="medium">Medium</option>
+            <option value="high">High</option>
+            <option value="ultra">Ultra</option>
+          </select></label
+        >
+        <label
+          >Physics rate <output id="prefPhysicsLabel">120 Hz</output
+          ><input
+            id="prefPhysicsHz"
+            type="range"
+            min="60"
+            max="120"
+            step="1"
+            value="120"
+        /></label>
+        <p class="hint">
+          Lower graphics quality reduces render resolution and shadow detail.
+          Lower physics rates use less CPU and may change how finely collisions
+          and balance are resolved. Changes apply when you save.
+        </p>
+        <h3>Attack cooldowns</h3>
+        <label
+          >Global cooldown (seconds)<input
+            id="prefGlobalCooldown"
+            type="number"
+            min="0"
+            max="300"
+            step="0.1"
+            value="1.9"
+            required
+        /></label>
+        <label
+          >Light cooldown (seconds)<input
+            id="prefLightCooldown"
+            type="number"
+            min="0"
+            max="300"
+            step="0.1"
+            value="3.2"
+            required
+        /></label>
+        <label
+          >Medium cooldown (seconds)<input
+            id="prefMediumCooldown"
+            type="number"
+            min="0"
+            max="300"
+            step="0.1"
+            value="5.2"
+            required
+        /></label>
+        <label
+          >Heavy cooldown (seconds)<input
+            id="prefHeavyCooldown"
+            type="number"
+            min="0"
+            max="300"
+            step="0.1"
+            value="13"
+            required
+        /></label>
+        <label
+          >Ultra Heavy cooldown (seconds)<input
+            id="prefUltraCooldown"
+            type="number"
+            min="0"
+            max="300"
+            step="0.1"
+            value="28"
+            required
+        /></label>
+        <p class="hint">
+          Base delays after an animation finishes. Speed still reduces both
+          global and class cooldowns. Save applies to future cooldowns; timers
+          already running keep their current delay. These settings do not change
+          animation duration.
+        </p>
+        <div class="preference-actions">
+          <button id="preferencesCancel" type="button">Cancel</button
+          ><button class="primary" type="submit">Save</button>
+        </div>
+      </form>
+    </dialog>
+    <main id="arenaPage">
+      <div class="section-title">
+        <div>
+          <span class="eyebrow">THE PROVING GROUND</span>
+          <h1>Built by you. Settled in steel.</h1>
+        </div>
+        <p>
+          No pilots. No scripts deciding the winner.<br />Two machines. One
+          physical outcome.
+        </p>
+      </div>
+      <div class="arena-layout">
+        <section class="viewport-wrap">
+          <div id="arenaView" class="viewport"></div>
+          <div class="viewport-top">
+            <span><i></i> ENCLOSED ARENA / 10 × 10 M</span
+            ><span id="clock">00:00</span>
+          </div>
+          <div id="matchOverlay">
+            <span class="eyebrow">AWAITING CONTENDERS</span>
+            <h2>The ring is yours.</h2>
+            <p>Select two robots to start a match.</p>
+          </div>
+          <div class="viewport-bottom">
+            <span>DRAG TO ORBIT · SCROLL TO ZOOM</span
+            ><span id="matchState">STANDBY</span>
+          </div>
+        </section>
+        <aside class="match-panel">
+          <div class="panel-heading">
+            <h2>Match setup</h2>
+            <span>01 / 02</span>
+          </div>
+          <div class="fighter-card" id="cardA">
+            <div class="slot-title"><b>A</b><span>CONTENDER ONE</span></div>
+            <select id="selectA" aria-label="Contender one"></select>
+            <div class="stat-summary" id="summaryA">
+              Select a robot from your workshop
+            </div>
+            <div class="hp-track"><div id="hpA"></div></div>
+            <span id="healthA" class="health">100 HP</span>
+          </div>
+          <div class="versus">VS <span>100 HP · EQUAL START</span></div>
+          <div class="fighter-card" id="cardB">
+            <div class="slot-title"><b>B</b><span>CONTENDER TWO</span></div>
+            <select id="selectB" aria-label="Contender two"></select>
+            <div class="stat-summary" id="summaryB">
+              Select a robot from your workshop
+            </div>
+            <div class="hp-track"><div id="hpB"></div></div>
+            <span id="healthB" class="health">100 HP</span>
+          </div>
+          <button id="fight" class="primary" disabled>
+            FIGHT <span>↗</span></button
+          ><button id="endFight" hidden>End fight</button
+          ><button id="reset" class="primary" hidden>
+            RESET <span>↺</span>
+          </button>
+          <p class="hint">
+            Animation sets the intention.<br />Physics decides what happens.
+          </p>
+          <details class="feed" open>
+            <summary>COMBAT FEED</summary>
+            <div id="events"><p>Waiting for a match.</p></div>
+          </details>
+        </aside>
+      </div>
+      <footer>
+        <span>ACTIVE RAGDOLLS / REAL CONTACT / CUSTOM MOVES</span
+        ><button id="goWorkshop">Build your next contender →</button>
+      </footer>
+    </main>
+    <main id="workshopPage" hidden>
+      <div class="workshop-heading">
+        <div>
+          <span class="eyebrow">THE MACHINE SHOP</span
+          ><input id="robotName" aria-label="Robot name" maxlength="80" />
+        </div>
+        <div class="file-actions">
+          <button id="import">Import…</button
+          ><select id="exportKind" aria-label="Export type">
+            <option value="robot">Complete robot</option>
+            <option value="appearance">Appearance</option>
+            <option value="attack">Current attack</option></select
+          ><button id="export">Export ↓</button>
+        </div>
+      </div>
+      <div class="workshop-layout">
+        <aside class="parts-panel">
+          <span class="eyebrow">STANDARD RIG</span>
+          <h2>Body parts</h2>
+          <div id="parts"></div>
+          <div class="allocation">
+            <h3>Stat allocation <span id="points"></span></h3>
+            <div id="stats"></div>
+            <p>
+              Speed changes attack cooldowns.<br />Walking speed is always
+              standard.
+            </p>
+          </div>
+        </aside>
+        <section class="editor-center">
+          <div class="editor-toolbar">
+            <button data-mode="appearance" class="active">Appearance</button
+            ><button data-mode="attack">Attack animation</button
+            ><span id="selectedLabel">Lower torso</span>
+          </div>
+          <div id="editorView" class="viewport"></div>
+          <div class="editor-caption">
+            <span id="editorHint"
+              >Orbit to inspect · Select a body part to edit</span
+            ><button id="restPose">Rest pose</button>
+          </div>
+          <div id="timeline" hidden>
+            <div class="timeline-controls">
+              <button id="play">▶ Preview</button
+              ><span id="timeLabel">0.00 s</span
+              ><button id="keyAdd">+ Keyframe</button
+              ><button id="keyDelete">Delete key</button>
+            </div>
+            <input
+              id="scrubber"
+              aria-label="Animation timeline"
+              type="range"
+              min="0"
+              max="0.85"
+              step="0.01"
+              value="0"
+            />
+            <div id="keys"></div>
+          </div>
+        </section>
+        <aside class="properties">
+          <div id="appearanceTools">
+            <h2>Surface & form</h2>
+            <label
+              >Paint color<input id="color" type="color" value="#91a7b5"
+            /></label>
+            <div class="segmented">
+              <button id="bucket">▣ Fill part</button
+              ><button id="brush">◉ Brush</button
+              ><button id="line">╱ Line</button>
+            </div>
+            <div class="segmented">
+              <button id="paintUndo" title="Ctrl+Z">↶ Undo</button
+              ><button id="paintRedo" title="Ctrl+Y">↷ Redo</button>
+            </div>
+            <label
+              >Brush size<input
+                id="brushSize"
+                type="range"
+                min="2"
+                max="50"
+                value="12"
+            /></label>
+            <p class="hint">
+              Brush or drag a straight line directly on the robot. Ctrl+Z /
+              Ctrl+Y undo and redo paint strokes.
+            </p>
+            <label
+              >Image side<select id="imageSide">
+                <option value="front">Front (+Z)</option>
+                <option value="back">Back (−Z)</option>
+                <option value="left">Left (−X)</option>
+                <option value="right">Right (+X)</option>
+                <option value="top">Top (+Y)</option>
+                <option value="bottom">Bottom (−Y)</option>
+              </select></label
+            >
+            <div class="segmented">
+              <button id="addImage">Add image…</button
+              ><button id="removeImage">Remove image</button>
+            </div>
+            <p class="hint">
+              PNG, JPG or WebP on the selected body part or shape. Each side
+              holds one image, sized to fit.
+            </p>
+            <hr />
+            <h3>Attached geometry</h3>
+            <label
+              >Geometry type<select id="geometryType">
+                <option value="cosmetic">
+                  Cosmetic · no collision or mass
+                </option>
+                <option value="weapon">
+                  Weapon · physical mass & collision
+                </option>
+              </select></label
+            >
+            <label
+              >Chain links<input
+                id="chainLinks"
+                type="number"
+                min="1"
+                max="32"
+                step="1"
+                value="8"
+            /></label>
+            <p class="hint">
+              Chain creates a weapon with free physical links during fights.
+              Select it to change link count. Attach another weapon shape to its
+              end for a flail.
+            </p>
+            <div id="primitives"></div>
+            <select id="shapeSelect" aria-label="Attached shape">
+              <option value="">Select a shape</option>
+            </select>
+            <div class="segmented">
+              <button data-transform="translate" class="active">Move</button
+              ><button data-transform="rotate">Rotate</button
+              ><button data-transform="scale">Scale</button>
+            </div>
+            <div id="shapeValues"></div>
+            <button id="duplicateShape">Duplicate selected shape</button>
+            <button id="deleteShape" class="subtle">
+              Delete selected shape
+            </button>
+            <p id="massInfo" class="hint"></p>
+          </div>
+          <div id="attackTools" hidden>
+            <h2>Movement library</h2>
+            <div class="attack-select">
+              <select id="attackSelect" aria-label="Attack"></select
+              ><button id="attackAdd">+</button
+              ><button id="attackDelete" aria-label="Delete attack">−</button>
+            </div>
+            <label>Attack name<input id="attackName" maxlength="80" /></label>
+            <div class="two-col">
+              <label
+                >Class<select id="attackClass">
+                  <option>Light</option>
+                  <option>Medium</option>
+                  <option>Heavy</option>
+                  <option>Ultra Heavy</option>
+                </select></label
+              ><label
+                >Priority<input
+                  id="priority"
+                  type="number"
+                  min="1"
+                  max="999"
+                  value="1"
+              /></label>
+            </div>
+            <div class="two-col">
+              <label
+                >Duration (s)<input
+                  id="duration"
+                  type="number"
+                  min="0.2"
+                  max="10"
+                  step="0.05" /></label
+              ><label
+                >Use distance (m)<input
+                  id="distance"
+                  type="number"
+                  min="0.2"
+                  max="4"
+                  step="0.05"
+              /></label>
+            </div>
+            <p class="hint">
+              The amber ring shows when this attack becomes usable.
+            </p>
+            <label
+              >Animation priority
+              <output id="animationWeightLabel">50% · Balanced</output>
+              <input
+                id="animationWeight"
+                type="range"
+                min="0"
+                max="2"
+                step="0.01"
+                value="0.5"
+              />
+            </label>
+            <p class="hint">
+              0–100% retains the original behavior; 50% is balanced. Above 100%,
+              visual pose assistance prioritizes the authored movement without
+              multiplying physical motor strength. 200% follows the authored
+              limb poses visually; root movement and damage contacts remain
+              physical. Visual limbs can differ from colliders. For a full spin,
+              add intermediate poses less than 180° apart.
+            </p>
+            <label class="attack-knockback"
+              ><input id="attackKnockback" type="checkbox" checked />Attack
+              knockback</label
+            >
+            <p class="hint">
+              Off removes added strike impulses, stagger/topple effects and
+              finishing-blow knockback. Damage and normal physical collisions
+              still apply. Combos apply added knockback only on their final
+              landed hit, with 6% extra impulse per additional combo hit.
+            </p>
+            <label
+              >Multi-attack hits<input
+                id="hitCount"
+                type="number"
+                min="1"
+                max="10"
+                step="1"
+                value="1"
+            /></label>
+            <p id="multiHitInfo" class="hint"></p>
+            <p class="hint">
+              Each hit needs a separate contact. Animate the damaging parts away
+              from the opponent between strikes.
+            </p>
+            <h3>Pose selected part</h3>
+            <p class="hint">
+              Drag the colored rotation rings on the robot, then add a keyframe.
+              Click a limb or choose it from the body list.
+            </p>
+            <button id="poseRotate" class="active">↻ Rotation gizmo</button>
+            <div id="poseInputs"></div>
+            <p class="hint">
+              Angles are optional fine adjustments. Scrub to select a moment.
+              Elbows and knees use a constrained hinge.
+            </p>
+            <h3>Damaging parts</h3>
+            <div id="damageParts"></div>
+            <p class="hint">
+              Single attacks hit once. Multi-attacks allow the configured number
+              of separate hits; resting contact never repeats damage.
+            </p>
+          </div>
+        </aside>
+      </div>
+      <div class="robot-bar">
+        <span>YOUR ROBOTS</span>
+        <div id="robotTabs"></div>
+        <button id="newRobot" aria-label="Create robot">+</button
+        ><button id="deleteRobot" class="subtle">Delete robot</button>
+      </div>
+    </main>
+    <div id="toast" role="status"></div>
+    <input
+      type="file"
+      id="imageInput"
+      accept="image/png,image/jpeg,image/webp"
+      hidden
+    />
+    <input type="file" id="fileInput" accept=".json,.fsteel" hidden />
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
